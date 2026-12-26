@@ -1,0 +1,1 @@
+{"name": "مترو تهران", "short_name": "مترو", "lang": "fa", "dir": "rtl", "start_url": "metro.html", "display": "standalone", "background_color": "#f1f5f4", "theme_color": "#172b2b", "icons": [{"src": "metro-icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable"}]}
