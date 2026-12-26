@@ -18,5 +18,15 @@
     "agencies": 1,
     "networks": 1
   },
-  "contributorIds": []
+  "contributorIds": [],
+  "localAudit": {
+    "date": "2026-12-26",
+    "activePhysicalStations": 145,
+    "activeStationLineMemberships": 162,
+    "underConstructionPhysicalStations": 6,
+    "lines": 7,
+    "routeBranches": 9,
+    "status": "Cross-checked published route order; no guarantee of live operation",
+    "source": "https://reylo.ir/line/tehran-metro-line-2/"
+  }
 }

@@ -82,7 +82,7 @@
   function syncRoads(){let r=window.ROAD_INDEX||[];if(lastRoadArray===r)return;lastRoadArray=r;roads=r.map(indexRoad)}
   syncRoads();
   const neighborhoods=N.map(n=>({...n,type:'neighborhood',key:norm(n.name),explicit:equivalents([n.name,...(aliasRecords.get(n.name+'|'+n.area)||[])]),en:(A.names[n.name]||[])[0]||''}));
-  function stationNames(s){return equivalents([s.names.fa,s.names.en])}
+  function stationNames(s){return equivalents([s.names.fa,s.names.en,...(s.aliases||[])])}
   function stationMatches(q,s){const k=norm(stationQuery(q));return !k||stationNames(s).some(v=>v.includes(k))}
   // A single edit or adjacent transposition; no digit correction, only plausible long names.
   function typo(a,b){

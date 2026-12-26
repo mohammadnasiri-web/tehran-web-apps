@@ -139,7 +139,7 @@
         },
         {
           "stationId": "tehran:station:vavan",
-          "status": "operational"
+          "status": "under_construction"
         },
         {
           "stationId": "tehran:station:emam-khomeini-airport",
@@ -642,19 +642,19 @@
         },
         {
           "stationId": "tehran:station:cheshmeh-ali",
-          "status": "operational"
+          "status": "under_construction"
         },
         {
           "stationId": "tehran:station:ebn-e-babviyeh",
-          "status": "operational"
+          "status": "under_construction"
         },
         {
           "stationId": "tehran:station:meydan-e-hazrat-e-abdol-azim",
-          "status": "operational"
+          "status": "under_construction"
         },
         {
           "stationId": "tehran:station:haram-e-hazrat-e-abdol-azim",
-          "status": "operational"
+          "status": "under_construction"
         }
       ]
     },
@@ -2409,6 +2409,12 @@
     "Darvazeh Dowlat": "tehran:station:darvazeh-dolat",
     "Pirouzi": "tehran:station:piroozi",
     "Garmdarreh": "tehran:station:garmdareh",
-    "Atmosfer": "tehran:station:atmosphere"
+    "Atmosfer": "tehran:station:atmosphere",
+    "سرباز وطن": "tehran:station:sarbaz",
+    "Sarbaz-e Vatan": "tehran:station:sarbaz",
+    "سرباز": "tehran:station:sarbaz",
+    "شهید آرمان علی‌وردی (کوهسار)": "tehran:station:kouhsar",
+    "Shahid Arman Aliverdi (Kouhsar)": "tehran:station:kouhsar",
+    "کوهسار": "tehran:station:kouhsar"
   }
 }

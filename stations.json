@@ -3280,8 +3280,8 @@
     "id": "tehran:station:sarbaz",
     "cityId": "tehran",
     "names": {
-      "fa": "سرباز",
-      "en": "Sarbaz"
+      "fa": "سرباز وطن",
+      "en": "Sarbaz-e Vatan"
     },
     "location": {
       "lat": 35.708965257212725,
@@ -3302,7 +3302,11 @@
     "status": "operational",
     "sourceKeys": {
       "upstreamKey": "Sarbaz"
-    }
+    },
+    "aliases": [
+      "سرباز",
+      "Sarbaz"
+    ]
   },
   {
     "id": "tehran:station:bahar-shiraz-khanevadeh-hospital",
@@ -3312,8 +3316,8 @@
       "en": "Bahar Shiraz (Khanevadeh Hospital)"
     },
     "location": {
-      "lat": 35.7122,
-      "lng": 51.4325
+      "lat": 35.715675,
+      "lng": 51.439808
     },
     "amenities": {
       "wc": false,
@@ -3424,8 +3428,8 @@
       "en": "Bustan-e Laleh"
     },
     "location": {
-      "lat": 35.708172999999995,
-      "lng": 51.3908470712869
+      "lat": 35.70866,
+      "lng": 51.39505
     },
     "amenities": {
       "wc": true,
@@ -3756,8 +3760,8 @@
     "id": "tehran:station:kouhsar",
     "cityId": "tehran",
     "names": {
-      "fa": "کوهسار",
-      "en": "Kouhsar"
+      "fa": "شهید آرمان علی‌وردی (کوهسار)",
+      "en": "Shahid Arman Aliverdi (Kouhsar)"
     },
     "location": {
       "lat": 35.770810717303846,
@@ -3778,7 +3782,11 @@
     "status": "operational",
     "sourceKeys": {
       "upstreamKey": "Kouhsar"
-    }
+    },
+    "aliases": [
+      "کوهسار",
+      "Kouhsar"
+    ]
   },
   {
     "id": "tehran:station:varzeshgah-e-takhti",
@@ -3788,8 +3796,8 @@
       "en": "Varzeshgah-e Takhti"
     },
     "location": {
-      "lat": 35.67082903161425,
-      "lng": 51.508351640093636
+      "lat": 35.664581,
+      "lng": 51.510648
     },
     "amenities": {
       "wc": false,

@@ -1,0 +1,26 @@
+.more-open{border:1px solid #d5e0dc;background:#fff;color:#294742;border-radius:100px;padding:8px 14px;font-weight:650;font-family:inherit;min-height:40px}
+.more-dialog{border:1px solid #d9e4dc;border-radius:18px;background:#f6f8f6;color:#122e28;width:min(620px,calc(100% - 24px));max-width:620px;max-height:calc(100dvh - 24px);padding:0;box-shadow:0 12px 52px #13281e44;font-family:Vazirmatn,sans-serif;overflow:auto;inset:0;margin:auto;box-sizing:border-box}
+.more-dialog::backdrop{background:#12242188}
+.more-dialog *{box-sizing:border-box}
+.more-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:17px 18px;background:#fff;border-bottom:1px solid #e0e7e1;position:sticky;top:0;z-index:2}
+.more-head h2{margin:0;color:#153a35;font-size:19px}
+.more-head p{margin:4px 0 0;color:#5e716b;font-size:12px}
+.more-close{border:1px solid #e0e7e1;background:#f5f8f6;border-radius:10px;font-size:18px;line-height:1;padding:10px 12px;color:#18392f;cursor:pointer}
+.more-body{padding:14px;display:grid;gap:10px}
+.more-group{background:#fff;border:1px solid #dfe7df;border-radius:14px;overflow:hidden}
+.more-group>summary{list-style:none;padding:14px 14px;cursor:pointer;display:flex;align-items:center;gap:9px;justify-content:space-between;color:#173c31;font-weight:650;font-size:14px}
+.more-group>summary::-webkit-details-marker{display:none}
+.more-group>summary::after{content:"›";font-size:21px;color:#637c70;transform:rotate(90deg)}
+.more-group[open]>summary::after{transform:rotate(-90deg)}
+.more-content{padding:0 15px 15px;border-top:1px solid #edf1ed;font-size:13px;line-height:1.9;color:#344d44}
+.more-content h3{margin:11px 0 5px;color:#193e31;font-size:15px}
+.more-content p{margin:.5em 0;max-width:100%}
+.more-content .more-accent{color:#116a57;font-weight:650}
+.more-content ul{padding-inline-start:20px;margin:6px 0}
+.more-content label{font-weight:550;display:block;margin:10px 0 4px}
+.more-content select{width:100%;border:1px solid #cbd9ce;border-radius:9px;padding:9px;background:#fff;color:#163e31;font-family:inherit}
+.more-content a{color:#12654e;text-underline-offset:3px}
+.more-team{padding:11px 0 0;text-align:center;border-top:1px solid #e6ece7;margin-top:12px}
+.more-team p{font-size:12px;color:#596e61}
+.more-content .more-status{font-size:11px;color:#116a57;min-height:1.4em}
+@media(max-width:480px){.more-dialog{width:calc(100% - 16px);max-height:calc(100dvh - 16px)}.more-head{padding:12px}.more-body{padding:10px}.more-content{font-size:12.5px}}
