@@ -37,7 +37,7 @@ function setView(){
   const px=Number(el.dataset.x),py=Number(el.dataset.y),focus=el.dataset.focus==='true';
   const isWithin=px>=view.x&&px<=view.x+view.w&&py>=view.y&&py<=view.y+view.h;
   if(!isWithin||((filter||route)&&!focus&&el.dataset.priority!=='3')||(!focus&&view.w>600&&el.dataset.priority==='0')){el.style.display='none';continue}
-  el.style.display=''; el.setAttribute('font-size',(el.dataset.priority==='3'?13:focus?11:11.5)*k); el.setAttribute('stroke-width',2.4*k);
+  el.style.display=''; el.setAttribute('font-size',(el.dataset.priority==='3'?13:focus?11:11.5)*k*(svg.getBoundingClientRect().width<480?.9:1)); el.setAttribute('stroke-width',2.4*k);
   const preferred=document.documentElement.dir==='rtl'?-1:1;
   let candidates=[[preferred*7,-7,preferred===-1?'end':'start'],[0,-11,'middle'],[0,17,'middle'],[-preferred*8,-7,preferred===-1?'start':'end'],[preferred*8,18,preferred===-1?'end':'start'],[-preferred*8,18,preferred===-1?'start':'end'],[0,-25,'middle'],[0,31,'middle'],[preferred*18,-24,preferred===-1?'end':'start'],[-preferred*18,31,preferred===-1?'start':'end']];
   let best=null,score=Infinity,box=null;
@@ -45,7 +45,7 @@ function setView(){
    let cost=placed.reduce((n,q)=>n+overlap(rect,q),0);let clip=Math.max(0,view.x-rect.x)+Math.max(0,view.y-rect.y)+Math.max(0,rect.x+rect.w-view.x-view.w)+Math.max(0,rect.y+rect.h-view.y-view.h);cost+=clip*40*k;
    if(cost<score){score=cost;best=[dx,dy,anchor];box=rect}if(cost===0)break;
   }
-  if(!best||(!focus&&score>0&&placed.some(q=>intersects(box,q)))){el.style.display='none';continue}
+  if(!best||placed.some(q=>intersects(box,q))||box.x<view.x||box.y<view.y||box.x+box.w>view.x+view.w||box.y+box.h>view.y+view.h){el.style.display='none';continue}
   el.setAttribute('x',px+best[0]*k);el.setAttribute('y',py+best[1]*k);el.setAttribute('text-anchor',best[2]);placed.push(box);
  }
 
@@ -62,7 +62,7 @@ for(const e of D.graph.segments){let a=S.get(e.from),b=S.get(e.to);if(!a||!b)con
 for(const s of D.stations){if(!stationLines.has(s.id)&&!active(s))continue;let p=project(s.location),lines=[...(stationLines.get(s.id)||[])],check=active(s),dim=route?(!routeStations.has(s.id)):filter&&!lines.includes(filter),focus=route?routeStations.has(s.id):!!filter&&lines.includes(filter),important=focus||lines.length>1||s.id===selected||routeStations.has(s.id)||['تجریش','فرهنگ‌سرا','قائم','آزادگان','کهریزک','گلشهر','پرند','میدان کتاب','ورزشگاه تختی','کوهسار'].includes(s.names.fa);if(!check)continue;let circle=svgEl('circle',{cx:p.x,cy:p.y,r:4,fill:s.id===selected?'#172b2b':'#fff',stroke:lines.length>1?'#182e28':color(lines[0]),'stroke-width':2,opacity:dim?.24:1,class:'point',tabindex:dim?-1:0,'aria-label':s.names.en+' '+lines.map(l=>'Line '+lineNum(l)).join(' '),role:'button','data-transfer':String(lines.length>1)},n);svgEl('title',{},circle).textContent=s.names.en;circle.onclick=e=>{e.stopPropagation();if(!dragMoved)chooseStation(s.id)};circle.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();chooseStation(s.id)}};let label=svgEl('text',{x:p.x+6,y:p.y-5,'font-size':9,class:'nlabel','data-important':String(important),'data-focus':String(focus),'data-station-id':s.id,'data-x':p.x,'data-y':p.y,'data-priority':String(s.id===selected||routeStations.has(s.id)||nearIds.has(s.id)?3:focus?2.5:important?2:0),opacity:dim?.36:1,direction:'ltr','text-anchor':'start'},n);label.textContent=s.names.en}
 if(position){const p=project(position);svgEl('circle',{cx:p.x,cy:p.y,r:14,fill:'#216ce2','fill-opacity':'.18'},m);svgEl('circle',{cx:p.x,cy:p.y,r:5,fill:'#216ce2',stroke:'#fff','stroke-width':2},m)}
 setView()}
-function switchTab(which){for(const k of ['map','near','route','stations']){$('tab'+k).setAttribute('aria-selected',String(k===which));if(k!=='map')$(k+'Panel').classList.toggle('hidden',k!==which)}$('appLayout').classList.toggle('map-mode',which==='map');requestAnimationFrame(setView)}
+function switchTab(which){for(const k of ['map','near','route','stations']){$('tab'+k).setAttribute('aria-selected',String(k===which));if(k!=='map')$(k+'Panel').classList.toggle('hidden',k!==which&&!(which==='map'&&k==='route'))}$('appLayout').classList.toggle('map-mode',which==='map');requestAnimationFrame(setView)}
 for(const k of ['map','near','route','stations'])$('tab'+k).onclick=()=>switchTab(k);
 let lastNear=null;
 const LANG='en';
