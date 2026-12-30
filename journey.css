@@ -1,0 +1,44 @@
+header{padding:calc(10px + env(safe-area-inset-top)) 4vw 10px}
+.head{gap:10px}.head h1{font-size:21px}.head p{display:none}.head .logo{width:38px;height:38px;font-size:23px;border-radius:12px}
+#journey{background:white;border-radius:22px;overflow:hidden;border:1px solid #dbe5e1;margin-bottom:14px}
+#journey [hidden]{display:none!important}
+.overview{position:relative;height:clamp(260px,47svh,490px);isolation:isolate}
+#referenceMapOpen{position:absolute;inset:0;padding:0;width:100%;height:100%;background:#f7faf8}
+#referenceMapOpen .network{width:100%;height:100%;max-width:none;background:transparent;aspect-ratio:auto}
+.overview>button:not(#referenceMapOpen),#refMapTitle,#editTo{background:white;color:#183835;font-size:14px;font-weight:700;display:flex;align-items:center;gap:9px;border:1px solid #dde5e2;box-shadow:0 3px 14px #142c2921;border-radius:25px;min-height:44px;padding:8px 15px}
+.overview>button:not(#referenceMapOpen),#refMapTitle{position:absolute}
+#refMapTitle{top:14px;inset-inline-start:14px;margin:0;background:#172b2b;color:white;font-size:13px;border:none;min-height:36px;pointer-events:none}
+#referenceMapExpand{top:12px;inset-inline-end:12px}
+#referenceMapExpand span{font-size:19px}
+#journey #locateTrip{bottom:19px;inset-inline-end:14px;padding:11px;border-radius:50%}
+#journey #editFrom{bottom:19px;inset-inline-start:12px;max-width:calc(100% - 92px)}
+#editFrom b,#editTo b{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#editFrom span,#editTo span{color:#146858;font-size:12px;white-space:nowrap}
+.pin,.searchRow i,#editFrom i,#editTo i{display:block;border:4px solid #4655db;border-radius:50%;width:15px;height:15px;background:white;flex:none}
+.pin{position:absolute;left:50%;top:50%;transform:translate(-50%,-100%) translateY(-17px);width:27px;height:27px;border-width:8px;box-shadow:0 0 0 3px white,0 4px 12px #102d3855;pointer-events:none}
+.pin:after{content:"";position:absolute;left:4px;top:20px;width:3px;height:16px;background:#243434}
+#journey.destination .pin,#askTo i,#editTo i{border-radius:4px;border-color:#008664}
+#journey .trip{position:relative;padding:22px 16px 16px;border:0;margin:0;box-shadow:0 -4px 24px #163e3614;border-radius:22px 22px 0 0}
+.trip:before{content:"";position:absolute;top:8px;left:calc(50% - 18px);width:36px;height:4px;border-radius:4px;background:#dbe4e1}
+.trip .places,.trip #travelOptions,.trip #locStatus,#editTo{max-width:780px;margin:auto;display:block}
+.searchRow{display:flex;align-items:center;gap:12px;border-radius:15px;padding:0 16px;background:#f2f5f6;border:1px solid #e4ebe9}
+.searchRow:focus-within{border-color:#008664}
+#journey .searchRow input{min-width:0;flex:1;outline:none;background:transparent;border:none;color:#142a27;font-size:18px;font-weight:700;padding:10px 0;margin:0;height:60px}
+.searchRow input::placeholder{opacity:1;color:#18302e}
+#journey #editTo{width:100%;box-shadow:none;border-radius:12px;background:#f3faf7}
+#editTo span{margin-inline-start:auto}
+#locStatus:not(:empty){font-size:14px;padding-bottom:9px}
+#travelOptions .actions{display:flex;gap:10px}
+#travelOptions .actions button{flex:1;margin-top:0}
+@media(max-width:700px){
+.wrap{padding:0 10px 22px}
+#journey{margin:0 -10px 12px;border:0;border-radius:0 0 20px 20px}
+.overview{height:clamp(185px,48svh,425px)}
+#journey .trip{padding:22px 13px 13px}
+#journey .searchRow input{height:55px}
+#refMapTitle,#journey #referenceMapExpand{font-size:12px;padding:7px 11px}
+}
+@media(max-height:490px){.overview{height:40svh;min-height:146px}}
+#journey #editTo{display:flex}
+#journey #referenceMapExpand span{line-height:1}
+#journey .trip #tripResult{scroll-margin-top:16px}

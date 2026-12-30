@@ -45,7 +45,7 @@
   let index=0;
   for(const [id,{x,y,lines}] of nodes){
     const transfer=lines.length>1;
-    draw('circle',{cx:x,cy:y,r:transfer?16:10,fill:'white',stroke:transfer?'#172b2b':lines[0].color,'stroke-width':6});
+    draw('circle',{'data-stop':id,cx:x,cy:y,r:transfer?16:10,fill:'white',stroke:transfer?'#172b2b':lines[0].color,'stroke-width':6});
     const label=stations.get(id).names[lang];
     const bearing=bearings[index++];
     const left=bearing>90;

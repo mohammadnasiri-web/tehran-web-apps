@@ -27,7 +27,7 @@
     function suggest(){
       list.replaceChildren();
       const q=input.value.trim();
-      if(!q||chosen[i])return;
+      if(!q||chosen[i]?.label===input.value)return;
       const hits=PlaceSearch.find(q,stations,{lang:en?'en':'fa',transportStops:TransportSearch.stops,limit:8});
       const key=PlaceSearch.norm(q);
       if(key.length>=3){
@@ -40,26 +40,102 @@
       for(const hit of hits){
         const b=add(list,'button',hit.label+' · '+hit.kind);
         b.type='button';
-        b.onclick=()=>{
-          chosen[i]=hit;input.value=hit.label;list.replaceChildren();
-          (i===0&&!chosen[1]?inputs[1]:mode).focus();
-        };
+        b.onclick=()=>accept(i,hit);
       }
     }
-    input.oninput=()=>{chosen[i]=null;clear();suggest()};
+    input.oninput=()=>{request++;gps.disabled=false;status.textContent="";clear();suggest()};
     input.onfocus=suggest;
     input.onkeydown=e=>{
       if(e.key==='Escape')list.replaceChildren();
       if(e.key==='ArrowDown'){e.preventDefault();list.querySelector('button')?.focus()}
       if(e.key==='Enter'){e.preventDefault();list.querySelector('button')?.click()}
     };
-    input.parentElement.addEventListener('focusout',e=>{
-      if(!input.parentElement.contains(e.relatedTarget))setTimeout(()=>{
-        if(!input.parentElement.contains(document.activeElement))list.replaceChildren();
+    input.closest('.places').addEventListener('focusout',e=>{
+      if(!input.closest('.places').contains(e.relatedTarget))setTimeout(()=>{
+        if(!input.closest('.places').contains(document.activeElement))list.replaceChildren();
       },150);
     });
   });
-  mode.onchange=clear;
+  const hero=el('journey'),gps=el('locateTrip'),status=el('locStatus');
+  let step=0,request=0;
+  function centre(){
+    const svg=el('referenceMapOpen').querySelector('svg');
+    const point=chosen[step===2?1:0];
+    const id=point?nearest(point)[0].s.id:'tehran:station:teatr-e-shahr';
+    const dot=svg.querySelector('[data-stop="'+id+'"]');
+    if(!dot)return;
+    const w=svg.clientWidth,h=svg.clientHeight;
+    if(!w||!h)return;
+    const unit=w>800?1.92:1.75;
+    svg.setAttribute('viewBox',[dot.cx.baseVal.value-w*unit/2,dot.cy.baseVal.value-h*unit/2,w*unit,h*unit].join(' '));
+    el('refMapTitle').title=tr('نزدیک‌ترین ایستگاه به نقطهٔ انتخابی','Nearest metro station');
+    if(point)status.textContent=tr('نشان روی ایستگاه نزدیک به ','Marker at station near ')+(step===2?tr('مقصد','destination'):tr('مبدأ','origin'))+' · '+stationName(S.get(id));
+  }
+  function render(n,focus=false){
+    step=n;request++;gps.disabled=false;status.textContent='';
+    hero.classList.toggle('destination',n!==0);
+    el('askFrom').hidden=n!==0;el('askTo').hidden=n!==1;
+    el('travelOptions').hidden=n!==2;
+    gps.hidden=n!==0;
+    el('editFrom').hidden=n===0;el('editTo').hidden=n!==2;
+    el('editFrom').querySelector('b').textContent=chosen[0]?.label||'';
+    el('editTo').querySelector('b').textContent=chosen[1]?.label||'';
+    centre();
+    if(n===2){
+      if(el('routePanel').classList.contains('hidden')&&!el('appLayout').classList.contains('map-mode'))el('tabroute').click();
+      el('tripGo').click();
+    }
+    else if(focus){inputs[n].focus();inputs[n].select()}
+  }
+  function accept(i,place){
+    request++;
+    chosen[i]=place;inputs[i].value=place.label;
+    el(inputs[i].id+'List').replaceChildren();
+    if(!i){chosen[1]=null;inputs[1].value='';el('tripToList').replaceChildren()}
+    clear();
+    history.pushState({tripStep:i+1},'',location.href);
+    render(i+1,i===0);
+    if(i===1)el('editTo').scrollIntoView({block:'center'});
+  }
+  function edit(n){
+    if(history.state?.tripStep===step)history.go(n-step);
+    else render(n,true);
+  }
+  el('editFrom').onclick=()=>edit(0);
+  el('editTo').onclick=()=>edit(1);
+  window.addEventListener('popstate',e=>{
+    if(el('refMapDialog').open||e.state?.metroMap)return;
+    const n=e.state?.tripStep||0;
+    if(n===step)return;
+    clear();render(n===2&&chosen[1]?2:n&&chosen[0]?1:0);
+    hero.scrollIntoView({block:'nearest'});
+  });
+  gps.onclick=()=>{
+    const key=++request;
+    status.textContent=tr('در حال دریافت موقعیت…','Locating…');
+    gps.disabled=true;
+    function failed(){
+      if(key!==request)return;
+      gps.disabled=false;
+      status.textContent=tr('موقعیت دریافت نشد. نام مبدأ را تایپ کنید.','Location unavailable. Type your starting point.');
+    }
+    if(!navigator.geolocation)return failed();
+    navigator.geolocation.getCurrentPosition(({coords})=>{
+      if(key!==request)return;
+      const place={lat:coords.latitude,lng:coords.longitude,label:tr('موقعیت من','My location')};
+      if(nearest(place)[0].d>40)return failed();
+      accept(0,place);
+    },failed,{timeout:9000,maximumAge:60000});
+  };
+  new ResizeObserver(centre).observe(el('referenceMapOpen'));
+  render(0);
+  for(const name of ['map','route','stations','near']){
+    el('tab'+name).addEventListener('click',()=>{
+      if(name==='map'||name==='route')hero.scrollIntoView({block:'start'});
+      else el(name+'Panel').scrollIntoView({block:'nearest'});
+    });
+  }
+  mode.onchange=()=>el('tripGo').click();
   for(const id of ['origin','dest','calc','swap']){
     el(id).addEventListener(id==='origin'||id==='dest'?'change':'click',e=>{
       if(e.isTrusted)result.replaceChildren();
@@ -69,7 +145,7 @@
     chosen.reverse();
     const a=inputs[0].value;
     inputs[0].value=inputs[1].value;inputs[1].value=a;
-    clear();
+    clear();render(2);
   };
   // Enumerate directed rides from each end. Only connect two different
   // lines when the transfer is within a short straight-line walk.
