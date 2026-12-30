@@ -16,7 +16,7 @@
   const data = window.METRO_DATA;
   const stations = new Map(data.stations.map(s=>[s.id,s]));
   const nodes = new Map();
-  const root = document.querySelector('#referenceMapOpen svg');
+  const root = document.querySelector('#previewNetwork');
   const lang = document.documentElement.lang;
   function draw(tag,attrs,label){
     const el=document.createElementNS(root.namespaceURI,tag);

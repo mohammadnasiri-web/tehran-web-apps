@@ -19,7 +19,7 @@
     backup.setAttribute('width','4000');
     backup.setAttribute('height','3240');
     image.replaceChildren(backup);
-    opener.querySelector('svg').replaceChildren(backup.cloneNode());
+    document.getElementById('previewNetwork').replaceChildren(backup.cloneNode());
     document.getElementById('refMapDialogTitle').textContent=fa?'نقشهٔ شماتیک · WebP':'Schematic map · WebP';
   }
   const ptr = new Map();

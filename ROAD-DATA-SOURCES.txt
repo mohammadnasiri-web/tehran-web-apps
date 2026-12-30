@@ -1,2 +1,4 @@
 OpenStreetMap contributors, ODbL 1.0 https://www.openstreetmap.org/copyright
 Source: Geofabrik Iran extract https://download.geofabrik.de/asia/iran.html, accessed 2026-12-26. Named street records grouped by approximate municipality district and representative point on actual road. 22 district positions derived from https://github.com/sadegh-khan/tehran-map-geojson (OSM polygons); 369 named neighborhood points from same repository, matching provided area mapping. Roads and district/neighbor points are approximate and not walking distances. ODbL license in DATA-LICENSE.txt.
+
+Pasdaran intersections in junctions.js: © OpenStreetMap contributors, ODbL 1.0, https://www.openstreetmap.org/copyright . Geofabrik Iran iran-261229.osm.pbf. Shared nodes of named highways containing Pasdaran within the local area. Coordinates are mapped intersections, not building entrances. Original node IDs included.

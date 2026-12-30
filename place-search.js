@@ -122,6 +122,12 @@
     if(['منطقه','district','region'].includes(key))return D.map(d=>({...d,type:'district',...labels({...d,type:'district'},lang,translations)}));
     if(p.district){const d=D.find(x=>x.area===p.district);return d?[{...d,type:'district',...labels({...d,type:'district'},lang,translations)}]:[]}
     if(!key)return[];
+    // Only resolve explicit two-street queries. A street alone remains ambiguous.
+    const junctionKey=norm(p.raw.replace(/\s+و\s+/g,' ')).replace(/تقاطع|خیابان|نبش|چهارراه/g,'');
+    if(junctionKey.includes('پاسداران') && junctionKey.length>8 && !p.stationOnly && !p.transportType){
+      const points=(window.metroJunctions||[]).filter(j=>norm(j.label).startsWith(junctionKey));
+      if(points.length)return points.slice(0,limit).map(j=>({...j,kind:lang==='en'?'Mapped intersection':'تقاطع روی نقشه',needsConfirmation:norm(j.label)!==junctionKey}));
+    }
     const rp=roadParts(p.raw);const bare=rp.bare||key;
     // The old EN spelling list is now bilingual shared data; keep this option for backward-compatible callers.
     const requested=new Set(keys(key,aliases[key]));const requestedBare=new Set(keys(bare));
@@ -151,6 +157,7 @@
       register(x,x.explicit,2+(x.priority||0)*.05,x.bare,true);
     }
     if(!p.transportType&&!p.area&&!p.neighborhoodOnly)for(const s of stations){
+      if(!Number.isFinite(s.location?.lat)||!Number.isFinite(s.location?.lng))continue;
       const x={name:s.names.fa,en:s.names.en,lat:s.location.lat,lng:s.location.lng,type:'station'}, values=stationNames(s);
       if(rp.type&&!p.stationOnly&&!exactIn(values,requested))continue;
       register(x,values,1);

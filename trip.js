@@ -3,17 +3,17 @@
   const tr=(fa,eng)=>en?eng:fa;
   const {hav,nearest,adj,S}=window.MetroCore;
   const byId=new Map(TransportSearch.stops.map(s=>[s.id,s]));
-  const lines=window.busLines.map(([id,ref,to,brt,list])=>({
+  const lines=(Array.isArray(window.busLines)?window.busLines:[]).filter(row=>Array.isArray(row)&&Array.isArray(row[4])&&row[4].every(t=>Array.isArray(t)&&typeof t[0]==="string")).map(([id,ref,to,brt,list])=>({
     id,ref,to,brt,stops:list.map(([key,m])=>({
       s:byId.get(key.replace(/[ex]$/,'')),m,
       board:!key.endsWith('x'),exit:!key.endsWith('e')
     }))
-  }));
+  })).filter(line=>line.stops.every(t=>t.s&&Number.isFinite(t.m)));
   const el=id=>document.getElementById(id);
   const mode=el('tripMode'), result=el('tripResult');
   const chosen=[null,null];
   const inputs=[el('tripFrom'),el('tripTo')];
-  const stations=[...adj.keys()].map(id=>S.get(id));
+  const stations=[...adj.keys()].map(id=>S.get(id)).filter(s=>Number.isFinite(s?.location?.lat)&&Number.isFinite(s?.location?.lng));
   const stationName=s=>s.names[en?'en':'fa'];
   const stopName=s=>TransportSearch.label(s,en?'en':'fa');
   const metres=d=>Math.round(d*1000).toLocaleString(en?'en':'fa')+tr(' متر',' m');
@@ -45,6 +45,8 @@
     }
     input.oninput=()=>{request++;gps.disabled=false;status.textContent="";clear();suggest()};
     input.onfocus=suggest;
+    input.setAttribute('aria-controls',list.id);
+    list.setAttribute('aria-live','polite');
     input.onkeydown=e=>{
       if(e.key==='Escape')list.replaceChildren();
       if(e.key==='ArrowDown'){e.preventDefault();list.querySelector('button')?.focus()}
@@ -59,9 +61,9 @@
   const hero=el('journey'),gps=el('locateTrip'),status=el('locStatus');
   let step=0,request=0;
   function centre(){
-    const svg=el('referenceMapOpen').querySelector('svg');
+    const svg=el('previewNetwork');
     const point=chosen[step===2?1:0];
-    const id=point?nearest(point)[0].s.id:'tehran:station:teatr-e-shahr';
+    const id=point?nearest(point)[0]?.s.id:'tehran:station:teatr-e-shahr';
     const dot=svg.querySelector('[data-stop="'+id+'"]');
     if(!dot)return;
     const w=svg.clientWidth,h=svg.clientHeight;
@@ -123,9 +125,9 @@
     navigator.geolocation.getCurrentPosition(({coords})=>{
       if(key!==request)return;
       const place={lat:coords.latitude,lng:coords.longitude,label:tr('موقعیت من','My location')};
-      if(nearest(place)[0].d>40)return failed();
+      if(!nearest(place).length||nearest(place)[0].d>40)return failed();
       accept(0,place);
-    },failed,{timeout:9000,maximumAge:60000});
+    },failed,{timeout:9000,enableHighAccuracy:true,maximumAge:0});
   };
   new ResizeObserver(centre).observe(el('referenceMapOpen'));
   render(0);
@@ -199,7 +201,7 @@
     return legs;
   }
   function foot(card,a,b,to){
-    if(hav(a,b)<.005)return;
+    if(!a||!b||hav(a,b)<.005)return;
     add(card,'p',tr('پیاده تا ','Walk to ')+to+' · '+metres(hav(a,b))+tr(' فاصلهٔ مستقیم',' straight line')).className='foot';
   }
   function ride(card,leg,index){
@@ -235,7 +237,9 @@
     const [a,b]=chosen;
     if(!a||!b)return;
     if(hav(a,b)<.03){add(result,'p',tr('دو نقطه تقریباً یکسان‌اند.','These points are almost identical.'));return}
-    const x=nearest(a)[0].s,y=nearest(b)[0].s;
+    const x=nearest(a)[0]?.s,y=nearest(b)[0]?.s;
+    if(!x||!y){add(result,'p',tr('مختصات معتبر در دسترس نیست.','No valid coordinates available.'));return}
+    if(!lines.length)add(result,'p',tr('دادهٔ خطوط اتوبوس در دسترس نیست.','Bus routes unavailable.'));
     const path=MetroCore.solve(x.id,y.id);
     const plans=[];
     if(path?.edges.length){

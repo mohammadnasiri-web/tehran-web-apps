@@ -4,7 +4,7 @@ header{padding:calc(10px + env(safe-area-inset-top)) 4vw 10px}
 #journey [hidden]{display:none!important}
 .overview{position:relative;height:clamp(260px,47svh,490px);isolation:isolate}
 #referenceMapOpen{position:absolute;inset:0;padding:0;width:100%;height:100%;background:#f7faf8}
-#referenceMapOpen .network{width:100%;height:100%;max-width:none;background:transparent;aspect-ratio:auto}
+#previewNetwork.network{position:absolute;inset:0;pointer-events:none;width:100%;height:100%;max-width:none;background:transparent;aspect-ratio:auto}
 .overview>button:not(#referenceMapOpen),#refMapTitle,#editTo{background:white;color:#183835;font-size:14px;font-weight:700;display:flex;align-items:center;gap:9px;border:1px solid #dde5e2;box-shadow:0 3px 14px #142c2921;border-radius:25px;min-height:44px;padding:8px 15px}
 .overview>button:not(#referenceMapOpen),#refMapTitle{position:absolute}
 #refMapTitle{top:14px;inset-inline-start:14px;margin:0;background:#172b2b;color:white;font-size:13px;border:none;min-height:36px;pointer-events:none}
@@ -69,12 +69,16 @@ main nav.tabs button{
   background:transparent;color:#52645e;font-size:clamp(10.5px,2.9vw,13px);line-height:1.35;
   white-space:normal;overflow-wrap:anywhere;font-weight:600
 }
-main nav.tabs button[aria-selected=true],body:has(#moreDialog[open]) nav.tabs #moreOpen{
+main nav.tabs button[aria-pressed=true],body:has(#moreDialog[open]) nav.tabs #moreOpen{
   background:#ecf6f1;color:#005e49;font-weight:850
 }
-main nav.tabs [aria-selected=true]:before{
+main nav.tabs [aria-pressed=true]:before{
   content:"";position:absolute;inset:0 27% auto;height:3px;border-radius:0 0 5px 5px;background:#007558
 }
 main nav.tabs button:focus-visible{outline-offset:-4px}
 main nav.tabs button:hover{color:#006651}
 @media(min-width:850px){main nav.tabs{border-radius:20px 20px 0 0;overflow:hidden;border:1px solid #cdded8;border-bottom:0}}
+#nearResult .originNote{padding:12px 14px;border-inline-start:4px solid #006450;background:#ecf6ef;color:#143c33;font-size:15px;line-height:1.85}
+.nearChoices select,.nearChoices button{width:100%;min-height:46px;max-width:100%;margin:4px 0;font-size:16px}
+.nearChoices .hint{color:#375750;font-size:13px}
+#nearPanel input,#nearPanel select,#stationSearch{font-size:16px}
