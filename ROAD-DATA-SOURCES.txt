@@ -4,3 +4,5 @@ Source: Geofabrik Iran extract https://download.geofabrik.de/asia/iran.html, acc
 Pasdaran intersections in junctions.js: © OpenStreetMap contributors, ODbL 1.0, https://www.openstreetmap.org/copyright . Geofabrik Iran iran-261229.osm.pbf. Shared nodes of named highways containing Pasdaran within the local area. Coordinates are mapped intersections, not building entrances. Original node IDs included.
 
 V19 Tehranpars landmark aliases: local ODbL road names and approximate points for first/third squares; local ODbL transit nodes n5308716926 and n11898361662 for former second/fourth junction vicinity. Third square current OSM label Sajjadiyeh, first road index alternate name Qamar Bani Hashem. Alias corroboration https://iran-streets.openalfa.com/streets/ (OSM-derived); public names can differ from historical municipal proposals.
+
+V23: Zarabkhaneh junction candidate uses OSM named bus stop n11181742968, 35.755789, 51.452662 (existing offline transit index), not neighborhood centroid. Separate neighborhood-center result is retained. The candidate is an approximate public stop, not the user's location or a walking-route measurement.

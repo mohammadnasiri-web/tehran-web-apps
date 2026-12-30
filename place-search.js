@@ -148,6 +148,13 @@
     if(['منطقه','district','region'].includes(key))return D.map(d=>({...d,type:'district',...labels({...d,type:'district'},lang,translations)}));
     if(p.district){const d=D.find(x=>x.area===p.district);return d?[{...d,type:'district',...labels({...d,type:'district'},lang,translations)}]:[]}
     if(!key)return[];
+    // Named road junction and neighborhood are different locations. Prefer a
+    // mapped public stop when a user explicitly searches Zarabkhaneh/Pasdaran.
+    const zarabAliases=['ضرابخانه','سه راه ضرابخانه','پاسداران ضرابخانه','ضرابخانه پاسداران','خیابان پاسداران ضرابخانه','پاسداران سه راه ضرابخانه','zarabkhaneh','zarrabkhaneh','pasdaran zarabkhaneh'].map(norm);
+    if(!p.stationOnly&&!p.transportType&&!p.neighborhoodOnly&&zarabAliases.includes(key)&&(!p.area||p.area===3||p.area===4)){
+      const stop=(options.transportStops||[]).find(x=>x.id==='n11181742968');
+      if(stop){const en=lang==='en';return [{...stop,type:'junction',name:'سه راه ضرابخانه',label:en?'Zarabkhaneh junction (Pasdaran)':'سه‌راه ضرابخانه – پاسداران',kind:en?'Mapped stop near junction, approximate':'نزدیک تقاطع، موقعیت تقریبی از نقشه',matchMethod:'exact',needsConfirmation:false},...N.filter(n=>norm(n.name)===norm('پاسداران- ضرابخانه')).map(n=>({...n,type:'neighborhood',label:en?'Pasdaran–Zarabkhaneh neighborhood center':'مرکز محله پاسداران–ضرابخانه',kind:en?'Approximate neighborhood center':'مرکز محله؛ با سه‌راه متفاوت است',matchMethod:'exact',needsConfirmation:true}))]}
+    }
     // Only resolve explicit two-street queries. A street alone remains ambiguous.
     const junctionKey=norm(p.raw.replace(/\s+و\s+/g,' ')).replace(/تقاطع|خیابان|نبش|چهارراه/g,'');
     if(junctionKey.includes('پاسداران') && junctionKey.length>8 && !p.stationOnly && !p.transportType){
