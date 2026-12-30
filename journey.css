@@ -123,3 +123,8 @@ main nav.tabs button:hover{color:#006651}
 #appLayout.map-mode:not(:has(.location-reveal)) #routePanel{display:none}
 #appLayout.map-mode:not(:has(.location-reveal)) .panel{display:none}
 #appLayout.map-mode:not(:has(.location-reveal)){display:none}
+
+/* Keep legal attribution available without cluttering the main screen. */
+.map-credit{font-size:10px;color:#60736c;text-align:center;margin:10px 0;line-height:1.45}
+.map-credit a,.map-credit button{color:inherit;text-decoration:underline;font:inherit;background:none;border:0;padding:2px;box-shadow:none;cursor:pointer}
+.map-source-details .source{font-size:13px;text-align:start;line-height:1.8;margin:0}

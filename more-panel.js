@@ -30,6 +30,15 @@ dialog.innerHTML='<header class="more-head"><div><h2 id="moreTitle">'+copy.title
  details(copy.about,'<h3>'+copy.why+'</h3>'+copy.whyP.map((p,i)=>'<p'+(i===copy.whyP.length-1?' class="more-accent"':'')+'>'+p+'</p>').join('')+
  '<h3>'+(en?'Privacy and data':'حریم خصوصی و داده‌ها')+'</h3><p>'+copy.privacy+'</p><div class="more-team"><h3>'+(en?'Design team':'تیم طراحی')+'</h3><p><a href="https://www.rankfa.net/" target="_blank" rel="noopener noreferrer">'+(en?'Powered by Rankfa Design Team':'قدرت گرفته از تیم طراحی رنکفا')+'</a></p><p>'+copyright+'</p></div>')+'</div>';
 document.body.append(dialog);
+if(app==='metro'){
+ const source=document.getElementById('mapSourceDetails'), trigger=document.getElementById('mapSourcesOpen');
+ if(source&&trigger){
+  const section=document.createElement('details');section.className='more-group';section.id='metroSourceGroup';
+  const summary=document.createElement('summary');summary.textContent=en?'Sources and licenses':'منابع و مجوزها';section.append(summary);
+  source.hidden=false;source.className='more-content map-source-details';section.append(source);dialog.querySelector('.more-body').append(section);
+  trigger.addEventListener('click',()=>{if(!dialog.open)dialog.showModal();section.open=true;section.scrollIntoView({block:'start'});summary.focus()});
+ }
+}
 const save=(key,v)=>{try{localStorage.setItem(key,v);return true}catch{return false}},load=key=>{try{return localStorage.getItem(key)}catch{return null}};
 const msg=ok=>document.getElementById('moreStatus').textContent=ok?(en?'Saved on this browser.':'تنظیم در همین مرورگر ذخیره شد.'):(en?'Browser could not store this setting.':'مرورگر اجازه ذخیره تنظیم را نداد.');
 if(app==='calendar'){let field=document.getElementById('filter'), pref=document.getElementById('moreCalendarFilter');let stored=load('tehran-calendar-filter');if(field&&['all','off'].includes(stored)){field.value=stored;field.dispatchEvent(new Event('change'))}if(field){pref.value=field.value;pref.addEventListener('change',()=>{field.value=pref.value;field.dispatchEvent(new Event('change'));msg(save('tehran-calendar-filter',pref.value))});field.addEventListener('change',()=>{pref.value=field.value;save('tehran-calendar-filter',field.value)})}}
