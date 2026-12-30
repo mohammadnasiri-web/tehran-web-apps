@@ -62,30 +62,21 @@
   const hero=el('journey'),gps=el('locateTrip'),status=el('locStatus');
   let step=0,request=0;
   function centre(){
-    const svg=el('previewNetwork');
     const point=chosen[step===2?1:0];
-    const id=point?nearest(point)[0]?.s.id:'tehran:station:teatr-e-shahr';
-    const dot=svg.querySelector('[data-stop="'+id+'"]');
-    const flag=el('nearFlag'),personal=hero.classList.contains('personal');
-    const device=point?.type==='gps';
-    flag.hidden=!device||personal||!dot;
-    hero.classList.toggle('located',device&&!personal&&!!dot);
-    hero.classList.toggle('originPoint',!!point&&step!==2&&!personal&&!!dot);
-    hero.classList.toggle('noPoint',!dot||!point);
-    if(device&&id){
-      const info=tr('نزدیک‌ترین ایستگاه به شما','Nearest station to you')+' · '+stationName(S.get(id))+' · '+metres(nearest(point)[0].d)+tr(' مستقیم',' straight line');
-      flag.textContent=info;
-      status.textContent=personal||!dot?info+tr(' · تصویر شخصی مختصات ندارد.',' · This image has no coordinates.'):tr('نشان روی ایستگاه است.','Marker shows the station.');
-      const link=add(status,'a',tr(' موقعیت گوشی روی نقشهٔ جغرافیایی ↓',' Device location on geographic map ↓'));
+    const near=point?nearest(point)[0]:null;
+    const flag=el('nearFlag');
+    flag.hidden=true;
+    hero.classList.add('noPoint');
+    // The supplied reference image is schematic, not georeferenced. Never mark
+    // a fabricated location on it. The separate geographic marker uses GPS.
+    if(!near)return;
+    const info=tr('نزدیک‌ترین ایستگاه: ','Nearest station: ')+stationName(near.s)+' · '+metres(near.d)+tr(' مستقیم',' straight line');
+    status.textContent=info;
+    if(point.type==='gps'){
+      const link=add(status,'a',tr(' · شما اینجا هستید (نقشهٔ موقعیت)',' · You are here (location map)'));
       link.href='#interactiveMap';
+      link.addEventListener('click',()=>el('interactiveMap').classList.add('location-reveal'));
     }
-    if(!dot)return;
-    const w=svg.clientWidth,h=svg.clientHeight;
-    if(!w||!h)return;
-    const unit=w>800?1.92:1.75;
-    svg.setAttribute('viewBox',[dot.cx.baseVal.value-w*unit/2,dot.cy.baseVal.value-h*unit/2,w*unit,h*unit].join(' '));
-    el('refMapTitle').title=tr('نزدیک‌ترین ایستگاه به نقطهٔ انتخابی','Nearest metro station');
-    if(point&&!device)status.textContent=personal?stationName(S.get(id))+tr(' · ایستگاه نزدیک',' · Nearest station'):tr('نشان روی ایستگاه نزدیک به ','Marker at station near ')+(step===2?tr('مقصد','destination'):tr('مبدأ','origin'))+' · '+stationName(S.get(id));
   }
   function render(n,focus=false){
     step=n;request++;gps.disabled=false;status.textContent='';
@@ -150,7 +141,7 @@
   render(0);
   for(const name of ['map','route','stations','near']){
     el('tab'+name).addEventListener('click',()=>{
-      if(name==='map'||name==='route')hero.scrollIntoView({block:'start'});
+      if(name==='map'){el('referenceMapExpand').click();}else if(name==='route')hero.scrollIntoView({block:'start'});
       else el(name+'Panel').scrollIntoView({block:'start'});
     });
   }

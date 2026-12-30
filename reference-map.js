@@ -10,27 +10,15 @@
   const plus = document.getElementById('referenceMapPlus');
   const reset = document.getElementById('referenceMapReset');
   const percent = document.getElementById('referenceMapPercent');
-  // Keep vector geometry at every zoom. Load just one local raster if
-  // the station layer failed to render, using the same viewBox and controls.
-  if (!image.querySelector('circle') || !image.querySelector('text')) {
-    const fa=document.documentElement.lang==='fa';
-    const backup=document.createElementNS(image.namespaceURI,'image');
-    backup.setAttribute('href',fa?'metro-fa.webp':'metro-en.webp');
-    backup.setAttribute('width','4000');
-    backup.setAttribute('height','3240');
-    image.replaceChildren(backup);
-    document.getElementById('previewNetwork').replaceChildren(backup.cloneNode());
-    document.getElementById('refMapDialogTitle').textContent=fa?'نقشهٔ شماتیک · WebP':'Schematic map · WebP';
-  }
   const ptr = new Map();
-  const MAX=16, MIN=1;
+  const MAX=5, MIN=1;
   let scale=1, tx=0, ty=0, baseW=0, baseH=0, lastFocus=null, lastTap=0, lastTapPoint=null, downPoint=null, moved=false;
   const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
   const center=()=>({x:viewport.clientWidth/2,y:viewport.clientHeight/2});
   function measure(){
     const w=viewport.clientWidth, h=viewport.clientHeight;
     if(!w||!h)return;
-    const ratio=4000/3240;
+    const ratio=1536/1096;
     baseW=Math.min(w,h*ratio);baseH=baseW/ratio;
     redraw();
   }
@@ -38,9 +26,9 @@
     if(!baseW||!baseH)return;
     const limX=Math.max(0,(baseW*scale-viewport.clientWidth)/2),limY=Math.max(0,(baseH*scale-viewport.clientHeight)/2);
     tx=clamp(tx,-limX,limX);ty=clamp(ty,-limY,limY);
-    const unit=4000/(baseW*scale);
+    const unit=1536/(baseW*scale);
     const w=viewport.clientWidth*unit,h=viewport.clientHeight*unit;
-    image.setAttribute('viewBox',[2000-w/2-tx*unit,1620-h/2-ty*unit,w,h].join(' '));
+    image.setAttribute('viewBox',[768-w/2-tx*unit,548-h/2-ty*unit,w,h].join(' '));
     percent.textContent=new Intl.NumberFormat(document.documentElement.lang==='fa'?'fa-IR':'en-US',{style:'percent',maximumFractionDigits:0}).format(scale);
     minus.disabled=scale<=MIN+0.001;plus.disabled=scale>=MAX-0.001;
   }
@@ -57,16 +45,6 @@
   let savedY, savedX;
   function open(event){
     if(dialog.open)return;
-    const photo=document.getElementById('personalMap');
-    let title=originalTitle;
-    if(!photo.hidden&&photo.naturalWidth){
-      const raster=document.createElementNS(image.namespaceURI,'image');
-      raster.setAttribute('href',photo.src);
-      raster.setAttribute('width',4000);raster.setAttribute('height',3240);
-      image.replaceChildren(raster);
-      title=document.documentElement.lang==='fa'?'تصویر شخصی':'My image';
-    }else image.replaceChildren(...originalChildren);
-    document.getElementById('refMapDialogTitle').textContent=title;
     lastFocus=event.currentTarget;
     savedX=scrollX;savedY=scrollY;
     scale=1;tx=ty=0;ptr.clear();lastTapPoint=null;

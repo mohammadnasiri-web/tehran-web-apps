@@ -101,3 +101,25 @@ main nav.tabs button:hover{color:#006651}
 #locStatus a{color:#005844;text-decoration:underline}
 
 @media(max-height:510px){#journey.located .overview{height:265px}}
+
+/* V20: a single supplied map, quiet colors and no redundant map controls. */
+#journey .overview{height:auto;aspect-ratio:1536/1096;min-height:0;max-height:430px;background:#fff}
+#journey #previewNetwork{background:#fff;visibility:visible!important}
+#journey #referenceMapOpen{background:#fff}
+#journey #refMapTitle{background:#fff;color:#203433;border:1px solid #e1e8e4;box-shadow:none;font-size:12px;min-height:30px;top:8px;inset-inline-start:8px}
+#journey #referenceMapExpand{font-size:12px;min-height:36px;top:8px;inset-inline-end:8px;box-shadow:none}
+#journey .trip{padding:16px 14px 14px;box-shadow:none;border-top:1px solid #e6eeea}
+#journey .trip:before{display:none}
+#journey #locateTrip{z-index:3;bottom:10px;inset-inline-end:10px;background:#fff;box-shadow:0 2px 6px #173a2b18}
+#journey #editFrom{bottom:8px}
+#appLayout.map-mode #interactiveMap:not(.location-reveal){display:none}
+#refMapDialog .ref-modal-bar,#refMapDialog .ref-modal-controls{background:#fff;color:#183835;border-bottom:1px solid #e0e8e3}
+#refMapDialog .ref-modal-bar button,#refMapDialog .ref-modal-controls button{color:#183835;background:#f3f6f4;border:1px solid #dce5df}
+#refMapDialog .ref-modal-controls output{color:#183835}
+#refMapDialog .ref-modal-hint{background:#fff;color:#50645e;margin:0;padding:5px 12px 9px;font-size:13px;text-align:center}
+#refMapDialog .ref-modal-close{background:#f0f5f2;color:#183835}
+@media (max-width:480px){#journey #refMapTitle{display:none}#journey #referenceMapExpand{padding:5px 8px;min-height:34px}.head{padding:0}.head h1{font-size:19px}}
+/* The main screen has one search flow, not two copies of origin/destination. */
+#appLayout.map-mode:not(:has(.location-reveal)) #routePanel{display:none}
+#appLayout.map-mode:not(:has(.location-reveal)) .panel{display:none}
+#appLayout.map-mode:not(:has(.location-reveal)){display:none}

@@ -59,12 +59,5 @@
    const more=el.querySelector('.transport-more');if(more)more.onclick=()=>renderList(el,status,q,type,lang,onChoose,max+80);
    return rows;
  }
- // Only show remote PDF on explicit user click. It is a reference, never a graph/routing source.
- function initBrt(){
-   const dlg=document.getElementById('brtMapDialog'), frame=document.getElementById('brtMapFrame'), open=document.getElementById('brtMapOpen'), close=document.getElementById('brtMapClose');
-   if(!dlg||!frame||!open||!close)return;
-   open.onclick=()=>{frame.src='https://cdn.alibaba.ir/ostorage/alibaba-mag/wp-content/uploads/2025/03/BRT-map-pdf.pdf';dlg.showModal()};
-   close.onclick=()=>dlg.close();dlg.addEventListener('close',()=>frame.removeAttribute('src'));
- }
- window.TransportSearch={stops,counts,meta,nearest,find,label,typeName,district,scope,source,renderNearest,renderList,initBrt};
+ window.TransportSearch={stops,counts,meta,nearest,find,label,typeName,district,scope,source,renderNearest,renderList};
 })();
