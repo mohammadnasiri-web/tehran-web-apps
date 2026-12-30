@@ -45,6 +45,7 @@
     }
     input.oninput=()=>{request++;gps.disabled=false;status.textContent="";clear();suggest()};
     input.onfocus=suggest;
+    (window.ROAD_INDEX_READY||Promise.resolve()).then(()=>{if(input.value.trim()&&!chosen[i]&&document.activeElement===input)suggest()});
     input.setAttribute('aria-controls',list.id);
     list.setAttribute('aria-live','polite');
     input.onkeydown=e=>{

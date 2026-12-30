@@ -9,6 +9,32 @@
   const norm=s=>{let v=fold(s);return v.replace(/(?<=\d)\s*\/\s*(?=\d)/g,'\u0001').replace(/(?<=\d)\s*[-–—]\s*(?=\d)/g,'\u0002').replace(/[\p{P}\p{Z}\s]/gu,'').replace(/\u0001/g,'/').replace(/\u0002/g,'-');};
   const opt=x=>new Intl.NumberFormat('fa-IR',{useGrouping:false}).format(x);
   const A=window.PLACE_ALIASES||{neighborhoods:[],names:{},roads:[]};
+  // Locally verified Tehranpars square names, matched before broad text search.
+  // Points 1 and 3 use the ODbL road index; points 2 and 4 are approximate
+  // named junction/stop coordinates from the ODbL transit index. No house-level precision.
+  const squares=[
+    {n:1,word:'اول',aliases:['یکم','یک','first','1st'],lat:35.72638,lng:51.52536,area:8,name:'فلکه اول تهرانپارس (میدان قمر بنی هاشم)',alt:['میدان یکم تهرانپارس','میدان قمر بنی هاشم','فلکه قمر بنی هاشم']},
+    {n:2,word:'دوم',aliases:['دو','second','2nd'],lat:35.734856,lng:51.531845,area:4,name:'فلکه دوم تهرانپارس (چهارراه اشراق)',alt:['چهارراه اشراق','فلکه سابق دوم تهرانپارس']},
+    {n:3,word:'سوم',aliases:['سه','third','3rd'],lat:35.7429,lng:51.53424,area:4,name:'فلکه سوم تهرانپارس (فلکه سجادیه)',alt:['فلکه سجادیه','میدان سجادیه','میدان سوم تهرانپارس']},
+    {n:4,word:'چهارم',aliases:['چهار','fourth','4th'],lat:35.749169,lng:51.537345,area:4,name:'فلکه چهارم تهرانپارس (محدوده سابق فلکه)',alt:['میدان چهارم تهرانپارس','فلکه سابق چهارم تهرانپارس']}
+  ];
+  function squareMatches(key,lang,area){
+    let q=key.replace(/^فلک(?!ه)/,'فلکه');
+    const candidates=[];
+    for(const x of squares){
+      if(area&&area!==x.area)continue;
+      const aliases=[x.name,...x.alt];
+      for(const o of [String(x.n),x.word,...x.aliases]){
+        for(const pre of ['فلکه','میدان'])aliases.push(pre+o,pre+o+'تهرانپارس','تهرانپارس'+pre+o);
+        aliases.push(o+'squaretehranpars','tehranpars'+o+'square');
+      }
+      const names=aliases.map(norm);
+      if(!q||!names.some(k=>k===q||q.length>=3&&k.startsWith(q)))continue;
+      candidates.push({...x,type:'street',key:norm(x.name),label:lang==='en'?`Tehranpars Square ${x.n} (${x.name})`:x.name,kind:lang==='en'?'Approximate public landmark':'موقعیت تقریبی میدان / تقاطع',matchMethod:names.includes(q)?'exact':'partial',needsConfirmation:!names.includes(q)});
+    }
+    return candidates;
+  }
+
   const keys=(...lists)=>[...new Set(lists.flat(Infinity).filter(x=>x!=null).map(norm).filter(Boolean))];
   const wordAliases=new Map();
   for(const [name,variants] of Object.entries(A.names)){
@@ -131,6 +157,7 @@
     const rp=roadParts(p.raw);const bare=rp.bare||key;
     // The old EN spelling list is now bilingual shared data; keep this option for backward-compatible callers.
     const requested=new Set(keys(key,aliases[key]));const requestedBare=new Set(keys(bare));
+    const landmarks=(!p.transportType&&!p.stationOnly&&!p.neighborhoodOnly)?squareMatches(key,lang,p.area):[];
     const candidates=[],pending=[];
     const ok=x=>!p.area||x.area===p.area;
     const exactIn=(arr,set)=>arr.some(k=>set.has(k));
@@ -173,7 +200,9 @@
       for(const c of pending)if(c.keys.some(v=>[...requestedBare,...requested].some(qk=>typo(qk,v))))chosen.push({x:c.x,score:40+c.base,method:'typo'});
     }
     chosen.sort((a,b)=>a.score-b.score||((a.x.area||0)-(b.x.area||0))||a.x.name.localeCompare(b.x.name,lang==='en'?'en':'fa')||a.x.lat-b.x.lat||a.x.lng-b.x.lng);
-    const out=[],seen=new Set();for(const {x,method} of chosen){
+    const out=[...landmarks.slice(0,limit)],seen=new Set(out.map(x=>out.length?x.label+'|'+x.type+'|'+Number(x.lat).toFixed(4)+'|'+Number(x.lng).toFixed(4):''));for(const {x,method} of chosen){
+      if(out.length>=limit)break;
+      if(landmarks.some(l=>Math.abs(l.lat-x.lat)<.00025&&Math.abs(l.lng-x.lng)<.00025&&x.type==='street'))continue;
       const item={...x,...labels(x,lang,translations),matchMethod:method,needsConfirmation:method!=='exact'};
       const k=item.label+'|'+item.type+'|'+Number(item.lat).toFixed(4)+'|'+Number(item.lng).toFixed(4);
       if(seen.has(k))continue;seen.add(k);out.push(item);if(out.length>=limit)break;
