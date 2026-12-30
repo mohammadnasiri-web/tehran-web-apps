@@ -10,6 +10,18 @@
   const plus = document.getElementById('referenceMapPlus');
   const reset = document.getElementById('referenceMapReset');
   const percent = document.getElementById('referenceMapPercent');
+  // Keep vector geometry at every zoom. Load just one local raster if
+  // the station layer failed to render, using the same viewBox and controls.
+  if (!image.querySelector('circle') || !image.querySelector('text')) {
+    const fa=document.documentElement.lang==='fa';
+    const backup=document.createElementNS(image.namespaceURI,'image');
+    backup.setAttribute('href',fa?'metro-fa.webp':'metro-en.webp');
+    backup.setAttribute('width','4000');
+    backup.setAttribute('height','3240');
+    image.replaceChildren(backup);
+    opener.querySelector('svg').replaceChildren(backup.cloneNode());
+    document.getElementById('refMapDialogTitle').textContent=fa?'نقشهٔ شماتیک · WebP':'Schematic map · WebP';
+  }
   const ptr = new Map();
   const MAX=16, MIN=1;
   let scale=1, tx=0, ty=0, baseW=0, baseH=0, lastFocus=null, lastTap=0, lastTapPoint=null, downPoint=null, moved=false;

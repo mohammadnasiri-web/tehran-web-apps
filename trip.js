@@ -95,7 +95,7 @@
     clear();
     history.pushState({tripStep:i+1},'',location.href);
     render(i+1,i===0);
-    if(i===1)el('editTo').scrollIntoView({block:'center'});
+    if(i===1)el('editTo').scrollIntoView({block:'start'});
   }
   function edit(n){
     if(history.state?.tripStep===step)history.go(n-step);
@@ -132,7 +132,7 @@
   for(const name of ['map','route','stations','near']){
     el('tab'+name).addEventListener('click',()=>{
       if(name==='map'||name==='route')hero.scrollIntoView({block:'start'});
-      else el(name+'Panel').scrollIntoView({block:'nearest'});
+      else el(name+'Panel').scrollIntoView({block:'start'});
     });
   }
   mode.onchange=()=>el('tripGo').click();
@@ -149,21 +149,21 @@
   };
   // Enumerate directed rides from each end. Only connect two different
   // lines when the transfer is within a short straight-line walk.
-  function roadTrip(a,b,kind){
+  function roadTrips(a,b){
     const starts=[],ends=[];
-    let best=null;
+    const best=new Map();
     function offer(legs,walk,ride){
       const score=walk+ride/4500+(legs.length-1)*.65;
-      if(!best||score<best.score)best={legs,score};
+      const kind=legs.some(l=>l.line.brt!==legs[0].line.brt)?'both':legs[0].line.brt?'brt':'bus';
+      if(!best.has(kind)||score<best.get(kind).score)best.set(kind,{legs,score});
     }
     for(const line of lines){
-      if(kind==='brt'&&!line.brt||kind==='bus'&&line.brt)continue;
       const stops=line.stops;
       const from=stops.map(t=>hav(a,t.s)),to=stops.map(t=>hav(b,t.s));
       for(let i=0;i<stops.length;i++)for(let j=i+1;j<stops.length;j++){
         const u=stops[i],v=stops[j];
         if(!u.board||!v.exit||from[i]>1.5&&to[j]>1.5)continue;
-        const leg={line,u:u.s,v:v.s,d:v.m-u.m};
+        const leg={line,i,j,u:u.s,v:v.s,d:v.m-u.m};
         if(from[i]<=1.5&&to[j]<=1.5)offer([leg],from[i]+to[j],leg.d);
         if(from[i]<=1.5)starts.push({...leg,walk:from[i]});
         if(to[j]<=1.5)ends.push({...leg,walk:to[j]});
@@ -176,44 +176,102 @@
     }
     return best;
   }
-  function walk(a,b,to){
+  const separator=tr(' ← ',' → ');
+  const data=window.METRO_DATA;
+  const routeById=new Map(data.graph.routes.map(r=>[r.id,r]));
+  const lineById=new Map(data.lines.map(l=>[l.id,l]));
+  const fmt=n=>n.toLocaleString(en?'en':'fa');
+  function metroLegs(path){
+    const legs=[];
+    path.edges.forEach((edge,i)=>{
+      let leg=legs.at(-1);
+      if(leg?.route!==edge.route){
+        const ids=routeById.get(edge.route).stops.map(t=>t.stationId)
+          .filter(id=>MetroCore.rideActive(id,edge.route));
+        const end=ids.indexOf(edge.to)>ids.indexOf(path.path[i])?ids.at(-1):ids[0];
+        const line=lineById.get(edge.line);
+        leg={route:edge.route,colour:line.color,code:tr('خط ','Line ')+fmt(Number(line.code)),
+          toward:stationName(S.get(end)),names:[stationName(S.get(path.path[i]))]};
+        legs.push(leg);
+      }
+      leg.names.push(stationName(S.get(edge.to)));
+    });
+    return legs;
+  }
+  function foot(card,a,b,to){
     if(hav(a,b)<.005)return;
-    add(result,'p',tr('پیاده تا ','Walk to ')+to+' · '+metres(hav(a,b))+tr(' فاصلهٔ مستقیم',' straight line'));
+    add(card,'p',tr('پیاده تا ','Walk to ')+to+' · '+metres(hav(a,b))+tr(' فاصلهٔ مستقیم',' straight line')).className='foot';
+  }
+  function ride(card,leg,index){
+    const {names,code,toward,colour}=leg;
+    if(index)add(card,'p',tr('تعویض در ','Change at ')+names[0]+tr(' برای ',' for ')+code).className='transfer';
+    const block=add(card,'div','');
+    block.className='ride';
+    block.style.setProperty('--line',colour);
+    add(block,'strong',code+tr(' به سمت ',' toward ')+toward);
+    add(block,'p',tr('سوار شوید در ','Board at ')+names[0]+tr('، پیاده شوید در ',' · Get off at ')+names.at(-1));
+    if(names.length>2)add(block,'div',(leg.route?tr('ایستگاه‌های بین راه','Intermediate stations'):tr('توقف‌های ثبت‌شدهٔ بین راه','Mapped intermediate stops'))+' · '+names.slice(1,-1).join(separator)).className='via';
+  }
+  function roadLeg({line,i,j}){
+    return {code:(line.brt?tr('تندرو ','BRT '):tr('اتوبوس ','Bus '))+line.ref,
+      toward:line.to,colour:line.brt?'#ac4159':'#236b9b',
+      names:line.stops.slice(i,j+1).map(t=>stopName(t.s))};
+  }
+  function show(plan,index,a,b){
+    const card=add(result,'article','');
+    card.className='itinerary';card.dataset.mode=plan.kind;
+    const title=add(card,'h3',plan.title);
+    if(!index)add(title,'span',plan.kind===mode.value?tr('انتخاب شما','Selected'):tr('پیشنهاد','Suggested'));
+    let last=a;
+    plan.legs.forEach((leg,i)=>{
+      foot(card,last,leg.u,leg.names[0]);
+      ride(card,leg,i);
+      last=leg.v;
+    });
+    foot(card,last,b,b.label);
   }
   el('tripGo').onclick=()=>{
     clear();
     const [a,b]=chosen;
-    if(!a||!b){
-      add(result,'p',tr('هر دو مکان را از پیشنهادها انتخاب کن.','Select both places from the suggestions.'));
-      inputs[a?1:0].focus();return;
-    }
+    if(!a||!b)return;
     if(hav(a,b)<.03){add(result,'p',tr('دو نقطه تقریباً یکسان‌اند.','These points are almost identical.'));return}
-    add(result,'small',tr('موقعیت مکان‌ها تقریبی است. فاصله‌ها مسیر واقعی پیاده‌روی نیستند.','Approximate locations. Distances do not follow walking paths.'));
-    if(mode.value==='metro'){
-      const x=nearest(a)[0].s,y=nearest(b)[0].s;
-      if(x.id===y.id){
-        add(result,'p',tr('نزدیک‌ترین ایستگاه هر دو مکان یکی است. ','Both places share the nearest station. ')+stationName(x));return;
+    const x=nearest(a)[0].s,y=nearest(b)[0].s;
+    const path=MetroCore.solve(x.id,y.id);
+    const plans=[];
+    if(path?.edges.length){
+      const legs=metroLegs(path);
+      let start=0;
+      for(const leg of legs){
+        leg.u=S.get(path.path[start]).location;
+        start+=leg.names.length-1;
+        leg.v=S.get(path.path[start]).location;
       }
-      walk(a,x.location,stationName(x));
-      add(result,'strong',tr('مترو از ','Metro from ')+stationName(x)+tr(' تا ',' to ')+stationName(y));
-      walk(y.location,b,b.label);
+      const title=tr('مترو','Metro')+' · '+(legs.length===1?tr('مستقیم','Direct'):fmt(legs.length-1)+tr(' تعویض',' transfer(s)'));
+      plans.push({kind:'metro',title,legs,score:hav(a,x.location)+hav(b,y.location)+path.cost*.17});
+    }
+    const titles={bus:tr('اتوبوس','Bus'),brt:tr('تندرو','BRT'),both:tr('اتوبوس و تندرو','Bus + BRT')};
+    for(const [kind,road] of roadTrips(a,b)){
+      plans.push({kind,title:titles[kind],score:road.score,
+        legs:road.legs.map(leg=>({...roadLeg(leg),u:leg.u,v:leg.v}))});
+    }
+    // Scores are only used for ordering. They are not travel times.
+    const preferred=mode.value;
+    plans.sort((u,v)=>Number(v.kind===preferred)-Number(u.kind===preferred)||u.score-v.score);
+    if(!plans.length||preferred!=='auto'&&plans[0].kind!==preferred){
+      add(result,'p',x.id===y.id&&preferred==='metro'?
+        tr('نزدیک‌ترین ایستگاه هر دو مکان یکی است. ','Both places share the nearest station. ')+stationName(x):
+        tr('در داده‌های موجود برای این شیوه مسیری پیدا نشد.','No trip found for this mode in the available data.'));
+    }
+    if(!plans.length)return;
+    add(result,'small',tr('فاصله‌ها مستقیم و تقریبی‌اند. مسیر پیاده و زمان حرکت قطعی نیست.','Distances are approximate straight lines. Walking directions and live times are unavailable.'));
+    for(const [index,plan] of plans.entries()){
+      if(index===1)add(result,'h4',tr('گزینه‌های دیگر','Other options'));
+      show(plan,index,a,b);
+    }
+    if(plans[0].kind==='metro'){
       el('origin').value=x.id;el('dest').value=y.id;
       el('calc').click();
-      add(result,'a',tr('جزئیات خطوط و تعویض‌ها ↓','Line and transfer details ↓')).href='#routeResult';
-      return;
+      el('routeResult').replaceChildren();
     }
-    const plan=roadTrip(a,b,mode.value);
-    if(!plan){
-      add(result,'p',tr('در داده‌های موجود مسیر مستقیم یا با یک تعویض پیدا نشد. مترو یا مکان نزدیک‌تری را امتحان کن.','No direct or one-transfer trip in the available data. Try metro or a nearby place.'));
-      return;
-    }
-    let last=a;
-    for(const {line,u,v} of plan.legs){
-      walk(last,u,stopName(u));
-      add(result,'strong',(line.brt?tr('تندرو ','BRT '):tr('اتوبوس ','Bus '))+line.ref+tr(' به سمت ',' toward ')+line.to);
-      add(result,'p',tr('در ','Get off at ')+stopName(v)+tr(' پیاده شو.',''));
-      last=v;
-    }
-    walk(last,b,b.label);
   };
 })();
