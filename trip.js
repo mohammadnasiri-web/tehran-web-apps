@@ -220,7 +220,7 @@
     block.style.setProperty('--line',colour);
     add(block,'strong',code+tr(' به سمت ',' toward ')+toward);
     add(block,'p',tr('سوار شوید در ','Board at ')+names[0]+tr('، پیاده شوید در ',' · Get off at ')+names.at(-1));
-    if(names.length>2)add(block,'div',(leg.route?tr('ایستگاه‌های بین راه','Intermediate stations'):tr('توقف‌های ثبت‌شدهٔ بین راه','Mapped intermediate stops'))+' · '+names.slice(1,-1).join(separator)).className='via';
+    if(names.length>1)add(block,'div',new Intl.NumberFormat(document.documentElement.lang==='fa'?'fa-IR':'en-US').format(names.length-1)+tr(' ایستگاه',' stops')).className='via';
   }
   function roadLeg({line,i,j}){
     return {code:(line.brt?tr('تندرو ','BRT '):tr('اتوبوس ','Bus '))+line.ref,
