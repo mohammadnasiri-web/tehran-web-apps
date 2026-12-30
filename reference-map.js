@@ -52,9 +52,21 @@
   function point(e){let r=viewport.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}}
   const middle=(a,b)=>({x:(a.x+b.x)/2,y:(a.y+b.y)/2});
   const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+  const originalTitle=document.getElementById('refMapDialogTitle').textContent;
+  const originalChildren=Array.from(image.childNodes);
   let savedY, savedX;
   function open(event){
     if(dialog.open)return;
+    const photo=document.getElementById('personalMap');
+    let title=originalTitle;
+    if(!photo.hidden&&photo.naturalWidth){
+      const raster=document.createElementNS(image.namespaceURI,'image');
+      raster.setAttribute('href',photo.src);
+      raster.setAttribute('width',4000);raster.setAttribute('height',3240);
+      image.replaceChildren(raster);
+      title=document.documentElement.lang==='fa'?'تصویر شخصی':'My image';
+    }else image.replaceChildren(...originalChildren);
+    document.getElementById('refMapDialogTitle').textContent=title;
     lastFocus=event.currentTarget;
     savedX=scrollX;savedY=scrollY;
     scale=1;tx=ty=0;ptr.clear();lastTapPoint=null;

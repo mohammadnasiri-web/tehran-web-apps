@@ -29,7 +29,8 @@ function setView(){
  const box=svg.getBoundingClientRect(), k=Math.max(view.w/Math.max(1,box.width),view.h/Math.max(1,box.height));
  const points=[...document.querySelectorAll('.point')];points.forEach(el=>{el.setAttribute('r',(el.dataset.transfer==='true'?5.4:3.9)*k);el.setAttribute('stroke-width',1.8*k)});
  document.querySelectorAll('#tracks line').forEach(el=>el.setAttribute('stroke-width',(el.dataset.route==='true'?7:4.6)*k));
- document.querySelectorAll('#markers circle').forEach((el,i)=>{el.setAttribute('r',(i===0?13:5.5)*k);if(i===1)el.setAttribute('stroke-width',2*k)});
+ const flag=$('hereFlag');if(flag&&position){const p=project(position);flag.setAttribute('transform','translate('+p.x+' '+p.y+') scale('+k+')')}
+ document.querySelectorAll('#markers > circle').forEach((el,i)=>{el.setAttribute('r',(i===0?13:5.5)*k);if(i===1)el.setAttribute('stroke-width',2*k)});
  const labels=[...document.querySelectorAll('.nlabel')],placed=[];
  labels.sort((a,b)=>Number(b.dataset.priority||0)-Number(a.dataset.priority||0));
  const intersects=(a,b)=>a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;
@@ -61,13 +62,32 @@ function renderMap(){const t=$('tracks'),n=$('stations'),m=$('markers'),g=$('gri
 const routeEdges=new Set();for(const [i,e] of (route?.edges||[]).entries()){const sequence=[route.path[i],...e.passThrough,e.to];for(let j=1;j<sequence.length;j++)routeEdges.add([sequence[j-1],sequence[j]].sort().join('|')+'|'+e.route)}const routeStations=new Set(route?.path||[]);const nearIds=new Set(position?nearest(position).map(v=>v.s.id):[]);
 for(const e of D.graph.segments){let a=S.get(e.from),b=S.get(e.to);if(!validLocation(a?.location)||!validLocation(b?.location))continue;let p=project(a.location),q=project(b.location),inRoute=routeEdges.has([e.from,e.to].sort().join('|')+'|'+e.routeId),oper=e.status==='operational';let opacity=route?(inRoute?1:.18):(filter&&e.lineId!==filter?.16:1);svgEl('line',{x1:p.x,y1:p.y,x2:q.x,y2:q.y,stroke:color(e.lineId),'stroke-width':inRoute?8:4.7,'data-route':String(inRoute),'stroke-linecap':'round','stroke-opacity':oper?opacity:.25,'stroke-dasharray':oper?'':'6 5'},t)}
 for(const s of D.stations){if(!validLocation(s.location))continue;if(!stationLines.has(s.id)&&!active(s))continue;let p=project(s.location),lines=[...(stationLines.get(s.id)||[])],check=active(s),dim=route?(!routeStations.has(s.id)):filter&&!lines.includes(filter),focus=route?routeStations.has(s.id):!!filter&&lines.includes(filter),important=focus||lines.length>1||s.id===selected||routeStations.has(s.id)||['تجریش','فرهنگ‌سرا','قائم','آزادگان','کهریزک','گلشهر','پرند','میدان کتاب','ورزشگاه تختی','کوهسار'].includes(s.names.fa);if(!check)continue;let circle=svgEl('circle',{cx:p.x,cy:p.y,r:4,fill:s.id===selected?'#172b2b':'#fff',stroke:lines.length>1?'#182e28':color(lines[0]),'stroke-width':2,opacity:dim?.24:1,class:'point',tabindex:dim?-1:0,'aria-label':s.names.en+' '+lines.map(l=>'Line '+lineNum(l)).join(' '),role:'button','data-transfer':String(lines.length>1)},n);svgEl('title',{},circle).textContent=s.names.en;circle.onclick=e=>{e.stopPropagation();if(!wasDragged())chooseStation(s.id)};circle.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();chooseStation(s.id)}};let label=svgEl('text',{x:p.x+6,y:p.y-5,'font-size':9,class:'nlabel','data-important':String(important),'data-focus':String(focus),'data-station-id':s.id,'data-x':p.x,'data-y':p.y,'data-priority':String(s.id===selected||routeStations.has(s.id)||nearIds.has(s.id)?3:focus?2.5:important?2:0),opacity:dim?.36:1,direction:'ltr','text-anchor':'start'},n);label.textContent=s.names.en}
-if(position){const p=project(position);svgEl('circle',{cx:p.x,cy:p.y,r:14,fill:'#216ce2','fill-opacity':'.18'},m);svgEl('circle',{cx:p.x,cy:p.y,r:5,fill:'#216ce2',stroke:'#fff','stroke-width':2},m)}
+if(position){
+ const p=project(position),gps=position.type==='gps',colour=gps?'#008654':'#216ce2';
+ svgEl('circle',{cx:p.x,cy:p.y,r:14,fill:colour,'fill-opacity':'.18'},m);
+ svgEl('circle',{cx:p.x,cy:p.y,r:5,fill:colour,stroke:'#fff','stroke-width':2},m);
+ if(gps){
+   const flag=svgEl('g',{id:'hereFlag',transform:'translate('+p.x+' '+p.y+')','pointer-events':'none'},m);
+   svgEl('ellipse',{cx:0,cy:0,rx:8,ry:3,fill:'none',stroke:'#006e47','stroke-width':1.8},flag);
+   svgEl('path',{d:'M0 -2C-7 -14 -29 -28 -29 -46A29 29 0 1 1 29 -46C29 -28 7 -14 0 -2Z',fill:'#007c53',stroke:'white','stroke-width':1.6},flag);
+   svgEl('circle',{cx:0,cy:-46,r:23,fill:'white'},flag);
+   for(const [i,label] of (LANG==='fa'?['اینجا','هستید']:['You are','here']).entries()){
+     svgEl('text',{x:0,y:-48+i*13,fill:'#075438','font-size':11,'font-weight':800,'text-anchor':'middle'},flag).textContent=label;
+   }
+ }
+}
+
 setView()}
 function switchTab(which){for(const k of ['map','near','route','stations']){$('tab'+k).setAttribute('aria-pressed',String(k===which));if(k!=='map')$(k+'Panel').classList.toggle('hidden',k!==which&&!(which==='map'&&k==='route'))}$('appLayout').classList.toggle('map-mode',which==='map');requestAnimationFrame(setView)}
 for(const k of ['map','near','route','stations'])$('tab'+k).onclick=()=>switchTab(k);
 
 const LANG='en';
 function displayNearby(p,title,description){const mode=$('nearTransport').value;if(mode!=='metro'){window.TransportSearch.renderNearest($('nearResult'),p,title,description,mode,LANG);return}position=p;route=null;filter='';showFilter();const top=nearest(p);if(!top.length){$("nearResult").textContent=LANG==="fa"?"مختصات معتبری پیدا نشد.":"No valid locations.";return}$('nearResult').innerHTML='<b>'+esc(title)+'</b><p class="hint">'+esc(description)+'</p>'+top.map(({s,d},i)=>'<div class="nearcard"><div><h3>'+fa(i+1)+'. '+esc(s.names.en)+' '+chips(s.id)+'</h3><p>'+ (d<1?fa(Math.round(d*1000))+' m':fa(d)+' km')+' straight-line distance</p></div><button data-near="'+esc(s.id)+'">Set as origin</button></div>').join('');$('nearResult').querySelectorAll('[data-near]').forEach(b=>b.onclick=()=>{$('origin').value=b.dataset.near;chooseStation(b.dataset.near);switchTab('route');$('origin').focus()});renderMap();fit([p,...top.map(x=>x.s.location)]);if(top[0].d>15)$('nearResult').insertAdjacentHTML('beforeend','<p class="hint">You are some distance from the Tehran Metro network.</p>')}
+document.addEventListener('triplocation',e=>{
+ position=e.detail;
+ renderMap();
+ if(position)fit([position,...nearest(position).map(x=>x.s.location)]);
+});
 const nearby=bindNearby({lang:LANG,matches,nearest,hav,display:displayNearby,
   reset:()=>{if(position){position=null;renderMap()}}});
 const showNearest=nearby.show;

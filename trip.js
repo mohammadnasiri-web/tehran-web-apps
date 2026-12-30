@@ -65,13 +65,25 @@
     const point=chosen[step===2?1:0];
     const id=point?nearest(point)[0]?.s.id:'tehran:station:teatr-e-shahr';
     const dot=svg.querySelector('[data-stop="'+id+'"]');
+    const flag=el('nearFlag'),personal=hero.classList.contains('personal');
+    const device=point?.type==='gps';
+    flag.hidden=!device||personal||!dot;
+    hero.classList.toggle('located',device&&!personal&&!!dot);
+    hero.classList.toggle('noPoint',!dot||!point);
+    if(device&&id){
+      const info=tr('نزدیک‌ترین ایستگاه به شما','Nearest station to you')+' · '+stationName(S.get(id))+' · '+metres(nearest(point)[0].d)+tr(' مستقیم',' straight line');
+      flag.textContent=info;
+      status.textContent=personal||!dot?info+tr(' · تصویر شخصی مختصات ندارد.',' · This image has no coordinates.'):tr('نشان روی ایستگاه است.','Marker shows the station.');
+      const link=add(status,'a',tr(' موقعیت گوشی روی نقشهٔ جغرافیایی ↓',' Device location on geographic map ↓'));
+      link.href='#interactiveMap';
+    }
     if(!dot)return;
     const w=svg.clientWidth,h=svg.clientHeight;
     if(!w||!h)return;
     const unit=w>800?1.92:1.75;
     svg.setAttribute('viewBox',[dot.cx.baseVal.value-w*unit/2,dot.cy.baseVal.value-h*unit/2,w*unit,h*unit].join(' '));
     el('refMapTitle').title=tr('نزدیک‌ترین ایستگاه به نقطهٔ انتخابی','Nearest metro station');
-    if(point)status.textContent=tr('نشان روی ایستگاه نزدیک به ','Marker at station near ')+(step===2?tr('مقصد','destination'):tr('مبدأ','origin'))+' · '+stationName(S.get(id));
+    if(point&&!device)status.textContent=personal?stationName(S.get(id))+tr(' · ایستگاه نزدیک',' · Nearest station'):tr('نشان روی ایستگاه نزدیک به ','Marker at station near ')+(step===2?tr('مقصد','destination'):tr('مبدأ','origin'))+' · '+stationName(S.get(id));
   }
   function render(n,focus=false){
     step=n;request++;gps.disabled=false;status.textContent='';
@@ -82,6 +94,7 @@
     el('editFrom').hidden=n===0;el('editTo').hidden=n!==2;
     el('editFrom').querySelector('b').textContent=chosen[0]?.label||'';
     el('editTo').querySelector('b').textContent=chosen[1]?.label||'';
+    if(n===1&&chosen[0]?.type==='gps')document.dispatchEvent(new CustomEvent('triplocation',{detail:chosen[0]}));
     centre();
     if(n===2){
       if(el('routePanel').classList.contains('hidden')&&!el('appLayout').classList.contains('map-mode'))el('tabroute').click();
@@ -91,7 +104,8 @@
   }
   function accept(i,place){
     request++;
-    chosen[i]=place;inputs[i].value=place.label;
+    chosen[i]=place;
+    if(!i&&place.type!=='gps')document.dispatchEvent(new CustomEvent('triplocation',{detail:null}));inputs[i].value=place.label;
     el(inputs[i].id+'List').replaceChildren();
     if(!i){chosen[1]=null;inputs[1].value='';el('tripToList').replaceChildren()}
     clear();
@@ -124,11 +138,12 @@
     if(!navigator.geolocation)return failed();
     navigator.geolocation.getCurrentPosition(({coords})=>{
       if(key!==request)return;
-      const place={lat:coords.latitude,lng:coords.longitude,label:tr('موقعیت من','My location')};
+      const place={type:"gps",lat:coords.latitude,lng:coords.longitude,label:tr('موقعیت من','My location')};
       if(!nearest(place).length||nearest(place)[0].d>40)return failed();
       accept(0,place);
     },failed,{timeout:9000,enableHighAccuracy:true,maximumAge:0});
   };
+  document.addEventListener('mapstylechange',centre);
   new ResizeObserver(centre).observe(el('referenceMapOpen'));
   render(0);
   for(const name of ['map','route','stations','near']){

@@ -82,3 +82,22 @@ main nav.tabs button:hover{color:#006651}
 .nearChoices select,.nearChoices button{width:100%;min-height:46px;max-width:100%;margin:4px 0;font-size:16px}
 .nearChoices .hint{color:#375750;font-size:13px}
 #nearPanel input,#nearPanel select,#stationSearch{font-size:16px}
+.sourceBar{display:flex;flex-wrap:wrap;gap:5px;align-items:center;justify-content:space-between;padding:5px 10px;border-bottom:1px solid #dbe5e1}
+.sourceBar a,.sourceBar label,.sourceBar button{font-size:13px;display:flex;align-items:center;min-height:44px;font-weight:700;text-decoration:none;color:#115948;border:0;background:#edf6ef;border-radius:11px;padding:6px 9px}
+.sourceBar a{background:#175541;color:white}
+.sourceBar label{position:relative;overflow:hidden;cursor:pointer}
+.sourceBar input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.sourceBar label:focus-within{outline:3px solid #efa334}
+#personalMap{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:white;pointer-events:none;z-index:1}
+#journey.personal .pin,#journey.noPoint .pin,#journey.personal #previewNetwork{visibility:hidden}
+.overview #refMapTitle,.overview>button:not(#referenceMapOpen){z-index:2}
+.pin svg{display:none}
+#journey.located .pin{background:transparent;border:none;width:36px;height:50px;transform:translate(-50%,-44px);box-shadow:none}
+#journey.located .pin svg{display:block}
+#journey.located .pin:after{display:none}
+#nearFlag{position:absolute;left:50%;bottom:calc(50% + 50px);transform:translateX(-50%);width:max-content;max-width:90%;font-size:13px;padding:7px 12px;border-radius:11px;background:#006e47;color:white;font-weight:700;text-align:center;pointer-events:none}
+#nearFlag:after{content:"";position:absolute;top:100%;left:calc(50% - 6px);border:6px solid transparent;border-top-color:#006e47}
+#fileStatus:not(:empty){padding:8px 12px;font-size:13px}
+#locStatus a{color:#005844;text-decoration:underline}
+
+@media(max-height:510px){#journey.located .overview{height:265px}}
