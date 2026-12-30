@@ -92,10 +92,10 @@ main nav.tabs button:hover{color:#006651}
 #journey.personal .pin,#journey.noPoint .pin,#journey.personal #previewNetwork{visibility:hidden}
 .overview #refMapTitle,.overview>button:not(#referenceMapOpen){z-index:2}
 .pin svg{display:none}
-#journey.located .pin{background:transparent;border:none;width:36px;height:50px;transform:translate(-50%,-44px);box-shadow:none}
-#journey.located .pin svg{display:block}
-#journey.located .pin:after{display:none}
-#nearFlag{position:absolute;left:50%;bottom:calc(50% + 50px);transform:translateX(-50%);width:max-content;max-width:90%;font-size:13px;padding:7px 12px;border-radius:11px;background:#006e47;color:white;font-weight:700;text-align:center;pointer-events:none}
+#journey.originPoint .pin,#journey.located .pin{background:transparent;border:none;width:44px;height:61px;transform:translate(-50%,-55px);box-shadow:none}
+#journey.originPoint .pin svg,#journey.located .pin svg{display:block}
+#journey.originPoint .pin:after,#journey.located .pin:after{display:none}
+#nearFlag{position:absolute;left:50%;bottom:calc(50% + 60px);transform:translateX(-50%);width:max-content;max-width:90%;font-size:13px;padding:7px 12px;border-radius:11px;background:#006e47;color:white;font-weight:700;text-align:center;pointer-events:none}
 #nearFlag:after{content:"";position:absolute;top:100%;left:calc(50% - 6px);border:6px solid transparent;border-top-color:#006e47}
 #fileStatus:not(:empty){padding:8px 12px;font-size:13px}
 #locStatus a{color:#005844;text-decoration:underline}

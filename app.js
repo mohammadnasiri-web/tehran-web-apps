@@ -66,11 +66,11 @@ if(position){
  svgEl('circle',{cx:p.x,cy:p.y,r:5,fill:colour,stroke:'#fff','stroke-width':2},m);
  if(gps){
    const flag=svgEl('g',{id:'hereFlag',transform:'translate('+p.x+' '+p.y+')','pointer-events':'none'},m);
-   svgEl('ellipse',{cx:0,cy:0,rx:8,ry:3,fill:'none',stroke:'#006e47','stroke-width':1.8},flag);
-   svgEl('path',{d:'M0 -2C-7 -14 -29 -28 -29 -46A29 29 0 1 1 29 -46C29 -28 7 -14 0 -2Z',fill:'#007c53',stroke:'white','stroke-width':1.6},flag);
+   svgEl('ellipse',{cx:0,cy:0,rx:8,ry:3,fill:'none',stroke:'#c51230','stroke-width':2.5},flag);
+   svgEl('path',{d:'M0 -2C-7 -14 -29 -28 -29 -46A29 29 0 1 1 29 -46C29 -28 7 -14 0 -2Z',fill:'#c51230',stroke:'white','stroke-width':1.6},flag);
    svgEl('circle',{cx:0,cy:-46,r:23,fill:'white'},flag);
-   for(const [i,label] of (LANG==='fa'?['اینجا','هستید']:['You are','here']).entries()){
-     svgEl('text',{x:0,y:-48+i*13,fill:'#075438','font-size':11,'font-weight':800,'text-anchor':'middle'},flag).textContent=label;
+   for(const [i,label] of (LANG==='fa'?['شما','اینجا','هستید']:['You are','here']).entries()){
+     svgEl('text',{x:0,y:(LANG==='fa'?-56+i*11:-48+i*13),fill:'#97112b','font-size':11,'font-weight':800,'text-anchor':'middle'},flag).textContent=label;
    }
  }
 }

@@ -69,6 +69,7 @@
     const device=point?.type==='gps';
     flag.hidden=!device||personal||!dot;
     hero.classList.toggle('located',device&&!personal&&!!dot);
+    hero.classList.toggle('originPoint',!!point&&step!==2&&!personal&&!!dot);
     hero.classList.toggle('noPoint',!dot||!point);
     if(device&&id){
       const info=tr('نزدیک‌ترین ایستگاه به شما','Nearest station to you')+' · '+stationName(S.get(id))+' · '+metres(nearest(point)[0].d)+tr(' مستقیم',' straight line');
