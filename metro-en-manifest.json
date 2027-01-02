@@ -1,1 +1,21 @@
-{"name": "Tehran Metro", "short_name": "Metro", "lang": "en", "dir": "ltr", "start_url": "metro-en.html", "display": "standalone", "background_color": "#f1f5f4", "theme_color": "#172b2b", "icons": [{"src": "metro-icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable"}]}
+{
+  "name": "Tehran Metro",
+  "short_name": "Metro",
+  "lang": "en",
+  "dir": "ltr",
+  "start_url": "./metro-en.html?v=26",
+  "display": "standalone",
+  "background_color": "#f1f5f4",
+  "theme_color": "#172b2b",
+  "icons": [
+    {
+      "src": "metro-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "id": "./metro-en.html",
+  "scope": "./",
+  "orientation": "any"
+}
