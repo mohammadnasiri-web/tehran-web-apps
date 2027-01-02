@@ -27,3 +27,5 @@ Update: the Metro home opens on a dedicated Map tab; calendar shows annual offic
 
 ### V20 reference map
 The reference illustration is the exact JPEG supplied by the app owner (1536 × 1096), saved as WebP. Attribution printed on the image remains intact. It is not a geographically calibrated map; GPS is shown separately on the geographic view. The app does not fetch any external map PDF. Zoom uses the original image's aspect ratio and is bounded to avoid excessive pixelation; no new detail is claimed beyond the supplied file. The original source/license of the supplied illustration has not been independently verified.
+
+V24 — Metro includes a local, searchable directory of 142 Iranian services in 10 categories, a curated top 20, emergency phone numbers and locally saved favorites. The directory uses no external fonts, scripts or CDN; Internet destinations themselves require connectivity. Current availability inside Iran has not been verified. Map/nearest station/all stations share the Map tab, route planning remains separate, and Essentials is a new top-level tab.
